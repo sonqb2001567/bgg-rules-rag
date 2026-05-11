@@ -3,7 +3,7 @@ GAME_NAME = "Catan"
 PDF_PATH = "./catan_base_rules_2020_200707.pdf"
 
 EMBED_MODEL = "all-MiniLM-L6-v2"
-LLM_MODEL = "gemini-1.5-flash"
+LLM_MODEL = "gemini-2.5-flash"
 
 CHUNK_SIZE = 300
 CHUNK_OVERLAP = 50

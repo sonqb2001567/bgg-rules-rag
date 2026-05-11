@@ -2,7 +2,7 @@ import faiss
 import json
 import numpy as np
 from sentence_transformers import SentenceTransformer
-import google.generativeai as genai
+from google import genai
 from dotenv import load_dotenv
 import os
 from config import EMBED_MODEL, LLM_MODEL, INDEX_PATH, CHUNKS_PATH, GAME_NAME
@@ -12,10 +12,9 @@ load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 if not GEMINI_API_KEY:
     raise EnvironmentError("GEMINI_API_KEY not set. Add it to your .env file.")
-genai.configure(api_key=GEMINI_API_KEY)
+_client = genai.Client(api_key=GEMINI_API_KEY)
 
 _embed_model = SentenceTransformer(EMBED_MODEL)
-_llm = genai.GenerativeModel(LLM_MODEL)
 
 index = faiss.read_index(INDEX_PATH)
 with open(CHUNKS_PATH, "r", encoding="utf-8") as f:
@@ -78,7 +77,7 @@ Reference material:
 Question: {query}
 Answer:"""
 
-    response = _llm.generate_content(prompt)
+    response = _client.models.generate_content(model=LLM_MODEL, contents=prompt)
 
     print("\n=== Sources ===")
     for s in seen_sources:

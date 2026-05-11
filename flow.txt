@@ -1,0 +1,9 @@
+Setup
+  1. Add GEMINI_API_KEY to .env
+  2. Set GAME_ID, GAME_NAME, PDF_PATH in config.py
+
+Run
+  read_xml.py   — fetch BGG Rules forum threads → threads.json
+  main.py       — build FAISS index from PDF + threads → index.faiss + chunks.json
+  main.py --rebuild   — force-rebuild even if index exists
+  ma.py         — interactive rules Q&A loop

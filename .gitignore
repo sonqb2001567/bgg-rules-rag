@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Generated / derived artifacts (rebuild with main.py)
+index.faiss
+chunks.json
+pages_cache.json
+
+# Raw data fetched at runtime (rebuild with read_xml.py)
+threads.json
+
+# PDF rulebook (large binary, rebuild source data locally)
+*.pdf
+
+# Human-readable debug output
+output.txt
+output_thread*.txt

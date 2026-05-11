@@ -2,6 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Git discipline
+
+Commit and push after every meaningful change — completed feature, bug fix, refactor, or config update. Do not batch unrelated changes into one commit.
+
+```bash
+git add <specific files>
+git commit -m "short description of what changed and why"
+git push
+```
+
+Commit message format: imperative mood, under 72 characters, focused on the *why* not the *what* when non-obvious (e.g. `"Switch FAISS to IndexFlatIP for correct cosine similarity"` not `"Update main.py"`).
+
 ## Running the pipeline
 
 The app has three stages run in order:

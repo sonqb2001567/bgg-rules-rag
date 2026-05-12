@@ -85,11 +85,14 @@ def make_chunks(text, source_meta, chunk_size=CHUNK_SIZE, overlap=CHUNK_OVERLAP)
 
 # ─── Embedding ────────────────────────────────────────────────────────────────
 
-_embed_model = SentenceTransformer(EMBED_MODEL)
+_embed_model = None  # loaded lazily on first use
 
 
-def embed(texts):
-    vecs = _embed_model.encode(texts, show_progress_bar=True, batch_size=32).astype("float32")
+def embed(texts, show_progress=True):
+    global _embed_model
+    if _embed_model is None:
+        _embed_model = SentenceTransformer(EMBED_MODEL)
+    vecs = _embed_model.encode(texts, show_progress_bar=show_progress, batch_size=32).astype("float32")
     norms = np.linalg.norm(vecs, axis=1, keepdims=True)
     return vecs / np.maximum(norms, 1e-10)
 
@@ -167,6 +170,66 @@ def build_index(force=False):
     print(f"\nIndex saved: {INDEX_PATH} ({index.ntotal} vectors, dim={dim})")
     print(f"Chunks saved: {CHUNKS_PATH}")
     print("Done!")
+
+
+def build_index_for_game(pdf_path, threads_path, index_path, chunks_path,
+                         pages_cache_path, text_path, force=False, log=print):
+    """Build index for any game with explicit paths and a progress log callback."""
+    if not force and os.path.exists(index_path) and os.path.exists(chunks_path):
+        log("Index already exists.")
+        return
+
+    all_chunks = []
+
+    if os.path.exists(pages_cache_path) and not force:
+        log(f"Loading cached PDF pages...")
+        with open(pages_cache_path, "r", encoding="utf-8") as f:
+            pages = json.load(f)
+    else:
+        log("Extracting text from PDF (may take a while for scanned pages)...")
+        pages = read_pdf(pdf_path)
+        with open(pages_cache_path, "w", encoding="utf-8") as f:
+            json.dump(pages, f, ensure_ascii=False, indent=2)
+        with open(text_path, "w", encoding="utf-8") as f:
+            for page_num, text in pages:
+                f.write(f"\n\n--- PAGE {page_num} ---\n\n{text}")
+        log("PDF cached.")
+
+    for page_num, text in pages:
+        if text.strip():
+            all_chunks.extend(make_chunks(text, {"source": "pdf", "page": page_num}))
+    log(f"PDF chunks: {len(all_chunks)}")
+
+    if os.path.exists(threads_path):
+        with open(threads_path, "r", encoding="utf-8") as f:
+            threads_data = json.load(f)
+        bgg_before = len(all_chunks)
+        for item in threads_data:
+            if isinstance(item, str):
+                text, meta = item, {"source": "bgg", "thread_id": "", "subject": ""}
+            else:
+                text = item.get("content", "")
+                meta = {"source": "bgg", "thread_id": item.get("thread_id", ""),
+                        "subject": item.get("subject", "")}
+            if text.strip():
+                all_chunks.extend(make_chunks(text, meta))
+        log(f"BGG chunks: {len(all_chunks) - bgg_before}")
+    else:
+        log("No threads file found — skipping BGG data.")
+
+    log(f"Total chunks: {len(all_chunks)}")
+    log("Embedding chunks (this takes a minute)...")
+    vectors = embed([c["text"] for c in all_chunks], show_progress=False)
+
+    dim = vectors.shape[1]
+    index = faiss.IndexFlatIP(dim)
+    index.add(vectors)
+
+    faiss.write_index(index, index_path)
+    with open(chunks_path, "w", encoding="utf-8") as f:
+        json.dump(all_chunks, f, ensure_ascii=False, indent=2)
+
+    log(f"Index saved: {index.ntotal} vectors, dim={dim}")
 
 
 if __name__ == "__main__":

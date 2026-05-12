@@ -11,290 +11,180 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #f7f5f0;
-      --surface: #ffffff;
-      --border: #e4ddd4;
-      --accent: #c0873a;
-      --accent-dark: #a0702e;
-      --user-bubble: #3d2b1a;
-      --user-text: #ffffff;
-      --bot-bubble: #ffffff;
-      --bot-text: #2a2015;
-      --muted: #8a7d6e;
-      --source-bg: #fdf3e7;
-      --source-border: #e8c88a;
-      --source-text: #8a5c1a;
-      --shadow: 0 1px 4px rgba(0,0,0,0.08);
+      --bg:           #f7f5f0;
+      --surface:      #ffffff;
+      --border:       #e4ddd4;
+      --accent:       #c0873a;
+      --accent-dark:  #a0702e;
+      --user-bubble:  #3d2b1a;
+      --user-text:    #ffffff;
+      --bot-bubble:   #ffffff;
+      --text:         #2a2015;
+      --muted:        #8a7d6e;
+      --source-bg:    #fdf3e7;
+      --source-bd:    #e8c88a;
+      --source-text:  #8a5c1a;
+      --shadow:       0 1px 4px rgba(0,0,0,0.08);
+      --shadow-md:    0 4px 16px rgba(0,0,0,0.12);
     }
 
     html, body { height: 100%; }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--bot-text);
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+           display: flex; flex-direction: column; height: 100%; }
 
     /* ── Header ── */
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0 1.5rem;
-      height: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-      box-shadow: var(--shadow);
-    }
+    header { background: var(--surface); border-bottom: 1px solid var(--border);
+             padding: 0 1.25rem; height: 60px; display: flex; align-items: center;
+             justify-content: space-between; flex-shrink: 0; box-shadow: var(--shadow); }
+    .header-left { display: flex; align-items: center; gap: 0.55rem; }
+    .header-icon { font-size: 1.35rem; }
+    header h1 { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
+    .header-right { display: flex; align-items: center; gap: 0.75rem; }
+    .game-selector { display: flex; align-items: center; gap: 0.45rem; }
+    .game-selector label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+    #game-select { font-family: inherit; font-size: 0.83rem; font-weight: 500;
+                   color: var(--text); background: var(--bg); border: 1px solid var(--border);
+                   border-radius: 8px; padding: 0.32rem 0.7rem; cursor: pointer; outline: none;
+                   transition: border-color 0.15s; }
+    #game-select:focus { border-color: var(--accent); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .status-dot.ready    { background: #22c55e; }
+    .status-dot.building { background: #f59e0b; animation: pulse 1.2s infinite; }
+    .status-dot.not-ready { background: var(--muted); }
+    .status-dot.hidden   { visibility: hidden; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .header-icon {
-      font-size: 1.4rem;
-    }
-
-    header h1 {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--bot-text);
-      letter-spacing: -0.01em;
-    }
-
-    .game-selector {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .game-selector label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    #game-select {
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--bot-text);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.35rem 0.75rem;
-      cursor: pointer;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    #game-select:focus {
-      border-color: var(--accent);
-    }
+    #add-game-btn { font-family: inherit; font-size: 0.8rem; font-weight: 600;
+                    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+                    padding: 0.38rem 0.8rem; cursor: pointer; transition: background 0.15s;
+                    white-space: nowrap; }
+    #add-game-btn:hover { background: var(--accent-dark); }
 
     /* ── Chat area ── */
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 1.5rem 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
+    #chat { flex: 1; overflow-y: auto; padding: 1.5rem 1rem;
+            display: flex; flex-direction: column; gap: 1.25rem; }
 
-    .welcome {
-      text-align: center;
-      color: var(--muted);
-      margin: auto;
-      padding: 2rem 1rem;
-    }
+    /* ── Welcome ── */
+    .welcome { text-align: center; color: var(--muted); margin: auto; padding: 2rem 1rem; }
+    .welcome .welcome-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .welcome h2 { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 0.4rem; }
+    .welcome p  { font-size: 0.875rem; max-width: 320px; margin: 0 auto; }
 
-    .welcome .welcome-icon {
-      font-size: 2.5rem;
-      margin-bottom: 0.75rem;
-    }
+    /* ── State panels (not-ready / pipeline) ── */
+    .state-panel { margin: auto; width: 100%; max-width: 520px; padding: 1rem; }
+    .panel-card { background: var(--surface); border: 1px solid var(--border);
+                  border-radius: 14px; padding: 1.75rem 1.5rem; box-shadow: var(--shadow); }
+    .panel-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+    .panel-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .panel-card p  { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.1rem; }
 
-    .welcome h2 {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--bot-text);
-      margin-bottom: 0.4rem;
-    }
+    .build-btn { font-family: inherit; font-size: 0.875rem; font-weight: 600;
+                 background: var(--accent); color: #fff; border: none; border-radius: 9px;
+                 padding: 0.55rem 1.25rem; cursor: pointer; transition: background 0.15s; }
+    .build-btn:hover { background: var(--accent-dark); }
+    .build-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .welcome p {
-      font-size: 0.875rem;
-      max-width: 320px;
-      margin: 0 auto;
-    }
+    /* Pipeline log */
+    #pipeline-log { margin-top: 1rem; background: #1a1310; border-radius: 8px;
+                    padding: 0.75rem 0.85rem; max-height: 220px; overflow-y: auto;
+                    font-family: 'Courier New', monospace; font-size: 0.75rem;
+                    line-height: 1.6; color: #d4c9bc; }
+    .log-line { white-space: pre-wrap; word-break: break-word; }
+    .log-line:empty { display: none; }
+
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border);
+               border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite;
+               vertical-align: middle; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .retry-btn { font-family: inherit; font-size: 0.8rem; font-weight: 500;
+                 background: transparent; color: var(--accent); border: 1px solid var(--source-bd);
+                 border-radius: 8px; padding: 0.35rem 0.85rem; cursor: pointer; margin-top: 0.75rem;
+                 transition: background 0.15s; }
+    .retry-btn:hover { background: var(--source-bg); }
 
     /* ── Message rows ── */
-    .msg-row {
-      display: flex;
-      gap: 0.75rem;
-      max-width: 720px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
+    .msg-row { display: flex; gap: 0.75rem; max-width: 720px; width: 100%; margin: 0 auto; }
     .msg-row.user { justify-content: flex-end; }
     .msg-row.bot  { justify-content: flex-start; }
-
-    .avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
+    .avatar { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+              display: flex; align-items: center; justify-content: center;
+              font-size: 0.78rem; font-weight: 600; margin-top: 2px; }
     .avatar.user { background: var(--user-bubble); color: var(--user-text); order: 2; }
     .avatar.bot  { background: var(--accent); color: #fff; }
-
-    .bubble {
-      border-radius: 14px;
-      padding: 0.7rem 1rem;
-      font-size: 0.9rem;
-      line-height: 1.6;
-      max-width: calc(100% - 80px);
-      box-shadow: var(--shadow);
-    }
-
-    .bubble.user {
-      background: var(--user-bubble);
-      color: var(--user-text);
-      border-bottom-right-radius: 4px;
-    }
-
-    .bubble.bot {
-      background: var(--bot-bubble);
-      color: var(--bot-text);
-      border-bottom-left-radius: 4px;
-      border: 1px solid var(--border);
-    }
-
-    /* markdown inside bot bubble */
+    .bubble { border-radius: 14px; padding: 0.7rem 1rem; font-size: 0.88rem;
+              line-height: 1.6; max-width: calc(100% - 80px); box-shadow: var(--shadow); }
+    .bubble.user { background: var(--user-bubble); color: var(--user-text); border-bottom-right-radius: 4px; }
+    .bubble.bot  { background: var(--bot-bubble); color: var(--text); border-bottom-left-radius: 4px;
+                   border: 1px solid var(--border); }
     .bubble.bot p   { margin-bottom: 0.5em; }
     .bubble.bot p:last-child { margin-bottom: 0; }
     .bubble.bot ul, .bubble.bot ol { padding-left: 1.25rem; margin-bottom: 0.5em; }
     .bubble.bot li  { margin-bottom: 0.25em; }
-    .bubble.bot strong { color: var(--bot-text); }
-
-    /* ── Sources ── */
-    .sources {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      margin-top: 0.65rem;
-      padding-top: 0.65rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .source-tag {
-      font-size: 0.72rem;
-      background: var(--source-bg);
-      border: 1px solid var(--source-border);
-      color: var(--source-text);
-      border-radius: 20px;
-      padding: 0.15rem 0.6rem;
-      font-weight: 500;
-    }
-
-    /* ── Typing indicator ── */
-    .typing {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 0.7rem 1rem;
-    }
-
-    .typing span {
-      width: 7px; height: 7px;
-      background: var(--accent);
-      border-radius: 50%;
-      display: inline-block;
-      animation: bounce 1.2s infinite;
-      opacity: 0.7;
-    }
-
+    .sources { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.65rem;
+               padding-top: 0.65rem; border-top: 1px solid var(--border); }
+    .source-tag { font-size: 0.7rem; background: var(--source-bg); border: 1px solid var(--source-bd);
+                  color: var(--source-text); border-radius: 20px; padding: 0.15rem 0.6rem; font-weight: 500; }
+    .typing { display: flex; align-items: center; gap: 4px; padding: 0.7rem 1rem; }
+    .typing span { width: 7px; height: 7px; background: var(--accent); border-radius: 50%;
+                   display: inline-block; animation: bounce 1.2s infinite; opacity: 0.7; }
     .typing span:nth-child(2) { animation-delay: 0.2s; }
     .typing span:nth-child(3) { animation-delay: 0.4s; }
-
-    @keyframes bounce {
-      0%, 80%, 100% { transform: translateY(0); }
-      40%           { transform: translateY(-6px); }
-    }
+    @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
 
     /* ── Input bar ── */
-    #input-bar {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 0.9rem 1rem;
-      display: flex;
-      gap: 0.6rem;
-      flex-shrink: 0;
-    }
-
-    #question-input {
-      flex: 1;
-      font-family: inherit;
-      font-size: 0.9rem;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.6rem 0.9rem;
-      outline: none;
-      resize: none;
-      background: var(--bg);
-      color: var(--bot-text);
-      line-height: 1.5;
-      transition: border-color 0.15s;
-      max-height: 120px;
-      overflow-y: auto;
-    }
-
+    #input-bar { background: var(--surface); border-top: 1px solid var(--border);
+                 padding: 0.9rem 1rem; display: flex; gap: 0.6rem; flex-shrink: 0; }
+    #question-input { flex: 1; font-family: inherit; font-size: 0.88rem;
+                      border: 1px solid var(--border); border-radius: 10px;
+                      padding: 0.6rem 0.9rem; outline: none; resize: none;
+                      background: var(--bg); color: var(--text); line-height: 1.5;
+                      transition: border-color 0.15s; max-height: 120px; overflow-y: auto; }
     #question-input:focus { border-color: var(--accent); }
     #question-input::placeholder { color: var(--muted); }
-
-    #send-btn {
-      width: 42px;
-      height: 42px;
-      flex-shrink: 0;
-      background: var(--accent);
-      color: white;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s;
-      align-self: flex-end;
-    }
-
-    #send-btn:hover:not(:disabled)  { background: var(--accent-dark); }
+    #send-btn { width: 42px; height: 42px; flex-shrink: 0; background: var(--accent);
+                color: white; border: none; border-radius: 10px; cursor: pointer;
+                display: flex; align-items: center; justify-content: center;
+                transition: background 0.15s; align-self: flex-end; }
+    #send-btn:hover:not(:disabled) { background: var(--accent-dark); }
     #send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
     #send-btn svg { width: 18px; height: 18px; fill: white; }
 
-    /* ── Error ── */
-    .error-msg {
-      font-size: 0.85rem;
-      color: #c0392b;
-      padding: 0.6rem 0.9rem;
-      background: #fdf2f2;
-      border: 1px solid #f5c6cb;
-      border-radius: 10px;
-    }
+    /* ── Modal ── */
+    #modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+                      display: none; align-items: center; justify-content: center;
+                      z-index: 100; padding: 1rem; }
+    #modal { background: var(--surface); border-radius: 16px; width: 100%; max-width: 440px;
+             box-shadow: var(--shadow-md); overflow: hidden; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between;
+                    padding: 1.25rem 1.5rem 0; }
+    .modal-header h2 { font-size: 1rem; font-weight: 600; }
+    .modal-close { background: none; border: none; font-size: 1.1rem; color: var(--muted);
+                   cursor: pointer; line-height: 1; padding: 0.2rem; }
+    .modal-close:hover { color: var(--text); }
+    #add-game-form { padding: 1.25rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.8rem; font-weight: 500; color: var(--text); }
+    .form-group .hint { font-size: 0.73rem; color: var(--muted); margin-top: 0.2rem; }
+    .form-input { font-family: inherit; font-size: 0.875rem; border: 1px solid var(--border);
+                  border-radius: 8px; padding: 0.55rem 0.8rem; background: var(--bg);
+                  color: var(--text); outline: none; transition: border-color 0.15s; width: 100%; }
+    .form-input:focus { border-color: var(--accent); }
+    .file-input-wrapper { position: relative; }
+    .file-input-wrapper input[type="file"] { position: absolute; inset: 0; opacity: 0;
+                                              cursor: pointer; width: 100%; }
+    .file-label { display: flex; align-items: center; gap: 0.5rem; font-family: inherit;
+                  font-size: 0.875rem; border: 1px solid var(--border); border-radius: 8px;
+                  padding: 0.55rem 0.8rem; background: var(--bg); color: var(--muted);
+                  cursor: pointer; transition: border-color 0.15s; }
+    .file-label.has-file { color: var(--text); border-color: var(--accent); }
+    .file-label svg { width: 16px; height: 16px; flex-shrink: 0; fill: currentColor; }
+    #form-error { font-size: 0.8rem; color: #c0392b; min-height: 1em; }
+    #add-game-submit { font-family: inherit; font-size: 0.875rem; font-weight: 600;
+                       background: var(--accent); color: #fff; border: none; border-radius: 9px;
+                       padding: 0.6rem; cursor: pointer; transition: background 0.15s; }
+    #add-game-submit:hover:not(:disabled) { background: var(--accent-dark); }
+    #add-game-submit:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -304,86 +194,352 @@
     <span class="header-icon">🎲</span>
     <h1>Board Game Rules Assistant</h1>
   </div>
-  <div class="game-selector">
-    <label for="game-select">Game:</label>
-    <select id="game-select"></select>
+  <div class="header-right">
+    <div class="game-selector">
+      <label for="game-select">Game:</label>
+      <select id="game-select"><option value="">Loading…</option></select>
+      <div id="status-dot" class="status-dot hidden"></div>
+    </div>
+    <button id="add-game-btn">+ Add Game</button>
   </div>
 </header>
 
 <div id="chat">
   <div class="welcome" id="welcome">
     <div class="welcome-icon">🎲</div>
-    <h2>Ask a rules question</h2>
-    <p>Select a game above and type your question — I'll answer using the official rulebook and BGG discussions.</p>
+    <h2>Board Game Rules Assistant</h2>
+    <p>Select a game above to start, or add a new one with the button in the top-right.</p>
+  </div>
+
+  <div class="state-panel" id="not-ready-panel" style="display:none">
+    <div class="panel-card">
+      <div class="panel-icon">📦</div>
+      <h3 id="not-ready-title">Index not built yet</h3>
+      <p>The search index for this game hasn't been built. This fetches BGG forum threads and processes the rulebook PDF — it takes a few minutes.</p>
+      <button class="build-btn" id="build-btn" onclick="startPipeline(currentGameId)">Build Index</button>
+    </div>
+  </div>
+
+  <div class="state-panel" id="pipeline-panel" style="display:none">
+    <div class="panel-card">
+      <div class="panel-icon" id="pipeline-icon">⚙️</div>
+      <h3 id="pipeline-title"><span class="spinner"></span>Building index…</h3>
+      <div id="pipeline-log"></div>
+      <button class="retry-btn" id="retry-btn" style="display:none"
+              onclick="startPipeline(currentGameId)">Retry</button>
+    </div>
   </div>
 </div>
 
-<div id="input-bar">
+<div id="input-bar" style="display:none">
   <textarea id="question-input" rows="1" placeholder="Ask a rules question…"></textarea>
   <button id="send-btn" title="Send">
-    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-    </svg>
+    <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
   </button>
 </div>
 
+<!-- Add Game Modal -->
+<div id="modal-backdrop">
+  <div id="modal">
+    <div class="modal-header">
+      <h2>Add New Game</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <form id="add-game-form" onsubmit="submitAddGame(event)">
+      <div class="form-group">
+        <label for="field-name">Game Name</label>
+        <input id="field-name" name="name" class="form-input" type="text"
+               placeholder="e.g. Ticket to Ride" required autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label for="field-bgg-id">BGG Game ID</label>
+        <input id="field-bgg-id" name="bgg_id" class="form-input" type="number"
+               placeholder="e.g. 9209" required min="1" />
+        <span class="hint">The numeric ID in the BoardGameGeek URL for the game.</span>
+      </div>
+      <div class="form-group">
+        <label>Rulebook PDF</label>
+        <div class="file-input-wrapper">
+          <input id="field-pdf" name="pdf" type="file" accept=".pdf"
+                 onchange="onPdfChange(this)" required />
+          <div class="file-label" id="pdf-label">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span id="pdf-label-text">Choose PDF file…</span>
+          </div>
+        </div>
+      </div>
+      <div id="form-error"></div>
+      <button id="add-game-submit" type="submit">Add Game</button>
+    </form>
+  </div>
+</div>
+
 <script>
-  const chatEl      = document.getElementById('chat');
-  const inputEl     = document.getElementById('question-input');
-  const sendBtn     = document.getElementById('send-btn');
-  const gameSelect  = document.getElementById('game-select');
-  const welcomeEl   = document.getElementById('welcome');
+  // ── State ────────────────────────────────────────────────────────────────────
+  let currentGameId  = null;
+  let pollTimer      = null;
+  let renderedLogCount = 0;
 
-  // Load available games
-  fetch('/games')
-    .then(r => r.json())
-    .then(games => {
-      games.forEach(g => {
-        const opt = document.createElement('option');
-        opt.value = g.id;
-        opt.textContent = g.name;
-        gameSelect.appendChild(opt);
-      });
+  // ── Init ─────────────────────────────────────────────────────────────────────
+  (async () => {
+    await loadGames();
+    document.getElementById('game-select').addEventListener('change', onGameSelect);
+  })();
+
+  async function loadGames() {
+    const games = await fetch('/games').then(r => r.json());
+    const sel = document.getElementById('game-select');
+    sel.innerHTML = '<option value="">Select a game…</option>';
+    games.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g.id;
+      opt.textContent = g.name;
+      sel.appendChild(opt);
     });
+  }
 
-  // Auto-grow textarea
+  // ── Game selection ───────────────────────────────────────────────────────────
+  async function onGameSelect() {
+    const gameId = document.getElementById('game-select').value;
+    if (gameId === currentGameId) return;
+    stopPolling();
+    currentGameId = gameId;
+    clearChatMessages();
+    renderedLogCount = 0;
+
+    if (!gameId) { showPanel('welcome'); setDot(''); return; }
+
+    const status = await fetchStatus(gameId);
+    applyStatus(gameId, status);
+  }
+
+  async function fetchStatus(gameId) {
+    const res = await fetch(`/games/${gameId}/status`);
+    return res.json();
+  }
+
+  function applyStatus(gameId, status) {
+    if (status.ready) {
+      showPanel('chat'); setDot('ready'); stopPolling();
+    } else if (status.pipeline?.running) {
+      showPanel('pipeline'); setDot('building');
+      renderedLogCount = 0;
+      document.getElementById('pipeline-log').innerHTML = '';
+      document.getElementById('retry-btn').style.display = 'none';
+      setPipelineTitle('<span class="spinner"></span>Building index…');
+      appendLogs(status.pipeline.logs || []);
+      startPolling(gameId);
+    } else if (status.pipeline?.error) {
+      showPanel('pipeline'); setDot('not-ready');
+      setPipelineTitle('Pipeline failed');
+      document.getElementById('pipeline-icon').textContent = '❌';
+      document.getElementById('retry-btn').style.display = '';
+      appendLogs(status.pipeline.logs || []);
+    } else {
+      showPanel('not-ready'); setDot('not-ready');
+      document.getElementById('not-ready-title').textContent =
+        `Index not built for ${(status.name || gameId)}`;
+    }
+  }
+
+  // ── Panels ───────────────────────────────────────────────────────────────────
+  function showPanel(name) {
+    document.getElementById('welcome').style.display        = name === 'welcome'   ? '' : 'none';
+    document.getElementById('not-ready-panel').style.display = name === 'not-ready' ? '' : 'none';
+    document.getElementById('pipeline-panel').style.display  = name === 'pipeline'  ? '' : 'none';
+    document.getElementById('input-bar').style.display       = name === 'chat'      ? '' : 'none';
+  }
+
+  function setDot(state) {
+    const dot = document.getElementById('status-dot');
+    dot.className = `status-dot ${state || 'hidden'}`;
+  }
+
+  // ── Pipeline ─────────────────────────────────────────────────────────────────
+  async function startPipeline(gameId) {
+    if (!gameId) return;
+    renderedLogCount = 0;
+    document.getElementById('pipeline-log').innerHTML = '';
+    document.getElementById('retry-btn').style.display = 'none';
+    document.getElementById('pipeline-icon').textContent = '⚙️';
+    setPipelineTitle('<span class="spinner"></span>Building index…');
+    showPanel('pipeline'); setDot('building');
+
+    const res = await fetch(`/pipeline/run/${gameId}`, { method: 'POST' });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      setPipelineTitle('Failed to start');
+      appendLogs([err.error || 'Unknown error']);
+      setDot('not-ready');
+      document.getElementById('retry-btn').style.display = '';
+      return;
+    }
+    startPolling(gameId);
+  }
+
+  function startPolling(gameId) {
+    stopPolling();
+    pollTimer = setInterval(() => pollStatus(gameId), 2000);
+  }
+
+  function stopPolling() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  async function pollStatus(gameId) {
+    if (gameId !== currentGameId) { stopPolling(); return; }
+    let status;
+    try { status = await fetchStatus(gameId); } catch { return; }
+
+    if (status.pipeline?.logs) appendLogs(status.pipeline.logs);
+
+    if (status.ready) {
+      stopPolling(); setDot('ready');
+      document.getElementById('pipeline-icon').textContent = '✅';
+      setPipelineTitle('Index built successfully!');
+      await delay(1500);
+      if (gameId === currentGameId) {
+        showPanel('chat');
+        document.getElementById('question-input').focus();
+      }
+    } else if (status.pipeline && !status.pipeline.running) {
+      stopPolling();
+      if (status.pipeline.error) {
+        setDot('not-ready');
+        document.getElementById('pipeline-icon').textContent = '❌';
+        setPipelineTitle('Pipeline failed');
+        document.getElementById('retry-btn').style.display = '';
+      }
+    }
+  }
+
+  function appendLogs(logs) {
+    const el = document.getElementById('pipeline-log');
+    for (let i = renderedLogCount; i < logs.length; i++) {
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      line.textContent = logs[i];
+      el.appendChild(line);
+    }
+    renderedLogCount = logs.length;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function setPipelineTitle(html) {
+    document.getElementById('pipeline-title').innerHTML = html;
+  }
+
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  // ── Add Game Modal ────────────────────────────────────────────────────────────
+  document.getElementById('add-game-btn').addEventListener('click', openModal);
+
+  // Close on backdrop click
+  document.getElementById('modal-backdrop').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-backdrop')) closeModal();
+  });
+
+  function openModal() {
+    document.getElementById('modal-backdrop').style.display = 'flex';
+    document.getElementById('add-game-form').reset();
+    document.getElementById('form-error').textContent = '';
+    document.getElementById('pdf-label-text').textContent = 'Choose PDF file…';
+    document.getElementById('pdf-label').classList.remove('has-file');
+    document.getElementById('add-game-submit').disabled = false;
+    document.getElementById('add-game-submit').textContent = 'Add Game';
+    document.getElementById('field-name').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('modal-backdrop').style.display = 'none';
+  }
+
+  function onPdfChange(input) {
+    const label    = document.getElementById('pdf-label');
+    const labelTxt = document.getElementById('pdf-label-text');
+    if (input.files[0]) {
+      labelTxt.textContent = input.files[0].name;
+      label.classList.add('has-file');
+    } else {
+      labelTxt.textContent = 'Choose PDF file…';
+      label.classList.remove('has-file');
+    }
+  }
+
+  async function submitAddGame(e) {
+    e.preventDefault();
+    const errorEl = document.getElementById('form-error');
+    const submitBtn = document.getElementById('add-game-submit');
+    errorEl.textContent = '';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Adding…';
+
+    try {
+      const fd  = new FormData(document.getElementById('add-game-form'));
+      const res = await fetch('/games', { method: 'POST', body: fd });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errorEl.textContent = data.error || 'Failed to add game';
+        return;
+      }
+
+      // Add to dropdown and select it
+      const sel = document.getElementById('game-select');
+      const opt = document.createElement('option');
+      opt.value = data.id; opt.textContent = data.name;
+      sel.appendChild(opt);
+      sel.value = data.id;
+
+      closeModal();
+      stopPolling();
+      currentGameId = data.id;
+      clearChatMessages();
+      renderedLogCount = 0;
+      await startPipeline(data.id);
+
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Add Game';
+    }
+  }
+
+  // ── Chat ──────────────────────────────────────────────────────────────────────
+  const chatEl   = document.getElementById('chat');
+  const inputEl  = document.getElementById('question-input');
+  const sendBtn  = document.getElementById('send-btn');
+
   inputEl.addEventListener('input', () => {
     inputEl.style.height = 'auto';
     inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + 'px';
   });
 
-  // Send on Enter (Shift+Enter for newline)
   inputEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      submitQuestion();
-    }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitQuestion(); }
   });
-
   sendBtn.addEventListener('click', submitQuestion);
 
+  function clearChatMessages() {
+    document.querySelectorAll('.msg-row').forEach(el => el.remove());
+  }
+
   function appendMessage(role, content, sources) {
-    if (welcomeEl) welcomeEl.remove();
-
-    const row = document.createElement('div');
+    const row    = document.createElement('div');
     row.className = `msg-row ${role}`;
-
     const avatar = document.createElement('div');
     avatar.className = `avatar ${role}`;
     avatar.textContent = role === 'user' ? 'You' : 'AI';
-
     const bubble = document.createElement('div');
     bubble.className = `bubble ${role}`;
 
     if (role === 'bot') {
       bubble.innerHTML = marked.parse(content);
-      if (sources && sources.length) {
+      if (sources?.length) {
         const src = document.createElement('div');
         src.className = 'sources';
         sources.forEach(s => {
           const tag = document.createElement('span');
-          tag.className = 'source-tag';
-          tag.textContent = s;
+          tag.className = 'source-tag'; tag.textContent = s;
           src.appendChild(tag);
         });
         bubble.appendChild(src);
@@ -392,27 +548,20 @@
       bubble.textContent = content;
     }
 
-    row.appendChild(avatar);
-    row.appendChild(bubble);
+    row.appendChild(avatar); row.appendChild(bubble);
     chatEl.appendChild(row);
     chatEl.scrollTop = chatEl.scrollHeight;
-    return row;
   }
 
   function appendTyping() {
-    const row = document.createElement('div');
+    const row    = document.createElement('div');
     row.className = 'msg-row bot';
-
     const avatar = document.createElement('div');
-    avatar.className = 'avatar bot';
-    avatar.textContent = 'AI';
-
+    avatar.className = 'avatar bot'; avatar.textContent = 'AI';
     const bubble = document.createElement('div');
-    bubble.className = 'bubble bot typing-bubble';
+    bubble.className = 'bubble bot';
     bubble.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
-
-    row.appendChild(avatar);
-    row.appendChild(bubble);
+    row.appendChild(avatar); row.appendChild(bubble);
     chatEl.appendChild(row);
     chatEl.scrollTop = chatEl.scrollHeight;
     return row;
@@ -420,15 +569,9 @@
 
   async function submitQuestion() {
     const question = inputEl.value.trim();
-    if (!question) return;
-
-    const gameId = gameSelect.value;
-    if (!gameId) return;
-
-    inputEl.value = '';
-    inputEl.style.height = 'auto';
+    if (!question || !currentGameId) return;
+    inputEl.value = ''; inputEl.style.height = 'auto';
     sendBtn.disabled = true;
-
     appendMessage('user', question);
     const typingRow = appendTyping();
 
@@ -436,19 +579,16 @@
       const res = await fetch('/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ game_id: gameId, question })
+        body: JSON.stringify({ game_id: currentGameId, question }),
       });
-
       typingRow.remove();
-
+      const data = await res.json();
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Server error' }));
-        appendMessage('bot', `**Error:** ${err.error || 'Something went wrong.'}`, []);
+        appendMessage('bot', `**Error:** ${data.error || 'Something went wrong.'}`, []);
       } else {
-        const data = await res.json();
         appendMessage('bot', data.answer, data.sources);
       }
-    } catch (e) {
+    } catch {
       typingRow.remove();
       appendMessage('bot', '**Error:** Could not reach the server.', []);
     } finally {

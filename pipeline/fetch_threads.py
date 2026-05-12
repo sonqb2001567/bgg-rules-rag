@@ -92,12 +92,16 @@ def get_thread_articles(thread_id):
 
 
 def fetch_all(game_id=GAME_ID, pages=BGG_PAGES):
-    print(f"Getting Rules forum for game {game_id}...")
-    forum_id = get_rules_forum_id(game_id)
-    print(f"Forum ID: {forum_id}")
+    return fetch_all_for_game(game_id, THREADS_PATH, pages=pages)
+
+
+def fetch_all_for_game(bgg_id, threads_path, pages=BGG_PAGES, log=print):
+    log(f"Getting Rules forum for game {bgg_id}...")
+    forum_id = get_rules_forum_id(bgg_id)
+    log(f"Forum ID: {forum_id}")
 
     thread_ids = get_thread_ids(forum_id, pages)
-    print(f"Found {len(thread_ids)} threads across {pages} page(s)")
+    log(f"Found {len(thread_ids)} threads across {pages} page(s)")
 
     all_articles = []
     for i, tid in enumerate(thread_ids, 1):
@@ -105,17 +109,18 @@ def fetch_all(game_id=GAME_ID, pages=BGG_PAGES):
             arts = get_thread_articles(tid)
             all_articles.extend(arts)
         except Exception as e:
-            print(f"  Warning: failed thread {tid}: {e}")
+            log(f"  Warning: failed thread {tid}: {e}")
         if i % 10 == 0:
-            print(f"  {i}/{len(thread_ids)} threads done, {len(all_articles)} articles so far")
+            log(f"  {i}/{len(thread_ids)} threads done, {len(all_articles)} articles so far")
         time.sleep(0.3)
 
-    print(f"Total articles fetched: {len(all_articles)}")
+    log(f"Total articles fetched: {len(all_articles)}")
+    with open(threads_path, "w", encoding="utf-8") as f:
+        json.dump(all_articles, f, ensure_ascii=False, indent=2)
+    log(f"Saved to {threads_path}")
     return all_articles
 
 
 if __name__ == "__main__":
-    articles = fetch_all()
-    with open(THREADS_PATH, "w", encoding="utf-8") as f:
-        json.dump(articles, f, ensure_ascii=False, indent=2)
+    fetch_all_for_game(GAME_ID, THREADS_PATH)
     print(f"Saved to {THREADS_PATH}")

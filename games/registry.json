@@ -2,5 +2,9 @@
   "catan": {
     "name": "Catan",
     "bgg_id": 13
+  },
+  "seti_search_for_extraterrestrial_intelligence": {
+    "name": "SETI: Search for Extraterrestrial Intelligence",
+    "bgg_id": 418059
   }
 }

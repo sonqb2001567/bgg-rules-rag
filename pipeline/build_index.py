@@ -1,3 +1,7 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import fitz
 import pytesseract
 from PIL import Image
@@ -5,7 +9,6 @@ import io
 import re
 import json
 import os
-import sys
 import numpy as np
 from sentence_transformers import SentenceTransformer
 import faiss
@@ -88,7 +91,7 @@ _embed_model = SentenceTransformer(EMBED_MODEL)
 def embed(texts):
     vecs = _embed_model.encode(texts, show_progress_bar=True, batch_size=32).astype("float32")
     norms = np.linalg.norm(vecs, axis=1, keepdims=True)
-    return vecs / np.maximum(norms, 1e-10)  # normalize → cosine similarity via inner product
+    return vecs / np.maximum(norms, 1e-10)
 
 
 # ─── Main pipeline ────────────────────────────────────────────────────────────
@@ -110,7 +113,6 @@ def build_index(force=False):
         pages = read_pdf(PDF_PATH)
         with open(PAGES_CACHE_PATH, "w", encoding="utf-8") as f:
             json.dump(pages, f, ensure_ascii=False, indent=2)
-        # also save human-readable output
         with open(TEXT_PATH, "w", encoding="utf-8") as f:
             for page_num, text in pages:
                 f.write(f"\n\n--- PAGE {page_num} ---\n\n{text}")
@@ -129,7 +131,6 @@ def build_index(force=False):
         bgg_count_before = len(all_chunks)
         for item in threads_data:
             if isinstance(item, str):
-                # legacy format from old read_xml.py
                 text = item
                 meta = {"source": "bgg", "thread_id": "", "subject": ""}
             else:
@@ -144,7 +145,7 @@ def build_index(force=False):
 
         print(f"BGG chunks: {len(all_chunks) - bgg_count_before}")
     else:
-        print(f"No {THREADS_PATH} found — run read_xml.py first to include forum data.")
+        print(f"No {THREADS_PATH} found — run fetch_threads.py first to include forum data.")
 
     print(f"\nTotal chunks: {len(all_chunks)}")
 

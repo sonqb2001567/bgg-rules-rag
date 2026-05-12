@@ -8,15 +8,15 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Generated / derived artifacts (rebuild with main.py)
+# Generated / derived artifacts (rebuild with pipeline/build_index.py)
 index.faiss
 chunks.json
 pages_cache.json
 
-# Raw data fetched at runtime (rebuild with read_xml.py)
+# Raw data fetched at runtime (rebuild with pipeline/fetch_threads.py)
 threads.json
 
-# PDF rulebook (large binary, rebuild source data locally)
+# PDF rulebook (large binary, store locally)
 *.pdf
 
 # Human-readable debug output

@@ -1,5 +1,6 @@
 # Environment & secrets
 .env
+*firebase-adminsdk*.json
 
 # Python
 .venv/

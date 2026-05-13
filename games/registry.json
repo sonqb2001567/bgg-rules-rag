@@ -6,5 +6,9 @@
   "seti_search_for_extraterrestrial_intelligence": {
     "name": "SETI: Search for Extraterrestrial Intelligence",
     "bgg_id": 418059
+  },
+  "7_wonders": {
+    "name": "7 Wonders",
+    "bgg_id": 68448
   }
 }

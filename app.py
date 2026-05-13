@@ -10,7 +10,7 @@ from flask import Flask, jsonify, render_template, request
 from sentence_transformers import SentenceTransformer
 from google import genai
 from dotenv import load_dotenv
-from config import EMBED_MODEL, LLM_MODEL
+from config import EMBED_MODEL, LLM_MODEL, TOP_K, MIN_SCORE
 import firebase_storage as fb
 
 load_dotenv()
@@ -269,11 +269,11 @@ def ask():
 
     game_name = GAMES[game_id]["name"]
     idx, chunks = _load_game(game_id)
-    scores, indices = idx.search(_embed(question), 8)
+    scores, indices = idx.search(_embed(question), TOP_K)
 
     context_parts, seen_sources = [], []
     for score, i in zip(scores[0], indices[0]):
-        if i < 0:
+        if i < 0 or score < MIN_SCORE:
             continue
         chunk  = chunks[i]
         label  = _source_label(chunk)
@@ -283,15 +283,10 @@ def ask():
             seen_sources.append(label)
 
     context = "\n\n---\n\n".join(context_parts)
-    prompt = f"""You are a precise rules assistant for the board game {game_name}.
+    prompt = f"""You are a rules assistant for {game_name}. Answer using ONLY the reference material below.
+Be concise and direct. Quote the rule briefly if it states the answer exactly.
+If the material does not cover this, say so — do not guess.
 
-Answer the question ONLY using the reference material provided below.
-- Give a clear, direct answer.
-- If the exact rule is stated, quote it briefly.
-- If the material does not contain enough information, say: "The rules material I have doesn't cover this directly."
-- Do not guess or infer beyond what the material says.
-
-Reference material:
 {context}
 
 Question: {question}

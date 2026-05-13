@@ -13,6 +13,8 @@ LLM_MODEL = "gemini-2.5-flash"
 CHUNK_SIZE = 300
 CHUNK_OVERLAP = 50
 BGG_PAGES = 3
+TOP_K = 5
+MIN_SCORE = 0.3
 
 INDEX_PATH = str(CATAN_DIR / "index.faiss")
 CHUNKS_PATH = str(CATAN_DIR / "chunks.json")

@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 from config import (
     PDF_PATH, EMBED_MODEL, CHUNK_SIZE, CHUNK_OVERLAP,
     INDEX_PATH, CHUNKS_PATH, THREADS_PATH, PAGES_CACHE_PATH, TEXT_PATH,
-    VISUAL_DESCRIPTIONS,
+    VISUAL_DESCRIPTIONS, VISUAL_CACHE_PATH,
 )
 
 load_dotenv()
@@ -128,76 +128,17 @@ def embed(texts, show_progress=True):
 # ─── Main pipeline ────────────────────────────────────────────────────────────
 
 def build_index(force=False):
-    if not force and os.path.exists(INDEX_PATH) and os.path.exists(CHUNKS_PATH):
-        print(f"Index already exists. Run with --rebuild to regenerate.")
-        return
-
-    all_chunks = []
-
-    # 1. PDF (with cache to skip re-OCR on subsequent runs)
-    if os.path.exists(PAGES_CACHE_PATH) and not force:
-        print(f"Loading cached PDF pages from {PAGES_CACHE_PATH}")
-        with open(PAGES_CACHE_PATH, "r", encoding="utf-8") as f:
-            pages = json.load(f)
-    else:
-        print(f"Extracting text from {PDF_PATH} (this may take a while for scanned PDFs)...")
-        pages = read_pdf(PDF_PATH)
-        with open(PAGES_CACHE_PATH, "w", encoding="utf-8") as f:
-            json.dump(pages, f, ensure_ascii=False, indent=2)
-        with open(TEXT_PATH, "w", encoding="utf-8") as f:
-            for page_num, text in pages:
-                f.write(f"\n\n--- PAGE {page_num} ---\n\n{text}")
-        print(f"Cached to {PAGES_CACHE_PATH} and {TEXT_PATH}")
-
-    for page_num, text in pages:
-        if text.strip():
-            all_chunks.extend(make_chunks(text, {"source": "pdf", "page": page_num}))
-    print(f"PDF chunks: {len(all_chunks)}")
-
-    # 2. BGG threads
-    if os.path.exists(THREADS_PATH):
-        with open(THREADS_PATH, "r", encoding="utf-8") as f:
-            threads_data = json.load(f)
-
-        bgg_count_before = len(all_chunks)
-        for item in threads_data:
-            if isinstance(item, str):
-                text = item
-                meta = {"source": "bgg", "thread_id": "", "subject": ""}
-            else:
-                text = item.get("content", "")
-                meta = {
-                    "source": "bgg",
-                    "thread_id": item.get("thread_id", ""),
-                    "subject": item.get("subject", ""),
-                }
-            if text.strip():
-                all_chunks.extend(make_chunks(text, meta))
-
-        print(f"BGG chunks: {len(all_chunks) - bgg_count_before}")
-    else:
-        print(f"No {THREADS_PATH} found — run fetch_threads.py first to include forum data.")
-
-    print(f"\nTotal chunks: {len(all_chunks)}")
-
-    # 3. Embed
-    texts = [c["text"] for c in all_chunks]
-    print("Embedding chunks...")
-    vectors = embed(texts)
-
-    # 4. FAISS index — inner product on normalized vectors = cosine similarity
-    dim = vectors.shape[1]
-    index = faiss.IndexFlatIP(dim)
-    index.add(vectors)
-
-    # 5. Persist
-    faiss.write_index(index, INDEX_PATH)
-    with open(CHUNKS_PATH, "w", encoding="utf-8") as f:
-        json.dump(all_chunks, f, ensure_ascii=False, indent=2)
-
-    print(f"\nIndex saved: {INDEX_PATH} ({index.ntotal} vectors, dim={dim})")
-    print(f"Chunks saved: {CHUNKS_PATH}")
-    print("Done!")
+    """CLI entry point — builds index for the game configured in config.py."""
+    build_index_for_game(
+        pdf_path=PDF_PATH,
+        threads_path=THREADS_PATH,
+        index_path=INDEX_PATH,
+        chunks_path=CHUNKS_PATH,
+        pages_cache_path=PAGES_CACHE_PATH,
+        text_path=TEXT_PATH,
+        visual_cache_path=VISUAL_CACHE_PATH,
+        force=force,
+    )
 
 
 def build_index_for_game(pdf_path, threads_path, index_path, chunks_path,

@@ -11,6 +11,7 @@ from sentence_transformers import SentenceTransformer
 from google import genai
 from dotenv import load_dotenv
 from config import EMBED_MODEL, LLM_MODEL
+import firebase_storage as fb
 
 load_dotenv()
 
@@ -33,6 +34,8 @@ _pipeline = {}    # game_id → {"running": bool, "logs": [], "error": str|None}
 # ── Game registry ─────────────────────────────────────────────────────────────
 
 def _load_registry():
+    if not REGISTRY_PATH.exists():
+        fb.download_file("registry.json", str(REGISTRY_PATH))
     if REGISTRY_PATH.exists():
         with open(REGISTRY_PATH, encoding="utf-8") as f:
             return json.load(f)
@@ -42,6 +45,7 @@ def _save_registry(reg):
     REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(REGISTRY_PATH, "w", encoding="utf-8") as f:
         json.dump(reg, f, indent=2)
+    fb.upload_file(str(REGISTRY_PATH), "registry.json")
 
 def _make_game_entry(game_id, name, bgg_id):
     d = ROOT / "games" / game_id
@@ -62,7 +66,17 @@ for _gid, _gdata in _load_registry().items():
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+def _pull_from_firebase(game_id):
+    """Download index + chunks from Firebase if missing locally."""
+    g = GAMES.get(game_id, {})
+    remote = f"games/{game_id}"
+    for key, fname in (("index_path", "index.faiss"), ("chunks_path", "chunks.json")):
+        local = g.get(key, "")
+        if local and not Path(local).exists():
+            fb.download_file(f"{remote}/{fname}", local)
+
 def _is_ready(game_id):
+    _pull_from_firebase(game_id)
     g = GAMES.get(game_id, {})
     return (Path(g.get("index_path", "")).exists() and
             Path(g.get("chunks_path", "")).exists())
@@ -121,6 +135,18 @@ def _run_pipeline_thread(game_id):
             log=log,
         )
         _game_cache.pop(game_id, None)  # bust cached index
+
+        log("Uploading to Firebase Storage...")
+        remote = f"games/{game_id}"
+        for key, fname in (
+            ("index_path",   "index.faiss"),
+            ("chunks_path",  "chunks.json"),
+            ("threads_path", "threads.json"),
+        ):
+            local = g.get(key, "")
+            if local and Path(local).exists():
+                fb.upload_file(local, f"{remote}/{fname}")
+
         ps["running"] = False
         log("Pipeline complete!")
     except Exception as e:
@@ -167,7 +193,9 @@ def add_game():
 
     game_dir = ROOT / "games" / game_id
     game_dir.mkdir(parents=True, exist_ok=True)
-    pdf.save(str(game_dir / "rules.pdf"))
+    pdf_local = str(game_dir / "rules.pdf")
+    pdf.save(pdf_local)
+    fb.upload_file(pdf_local, f"games/{game_id}/rules.pdf")
 
     GAMES[game_id] = _make_game_entry(game_id, name, int(bgg_id))
     reg = _load_registry()
@@ -190,6 +218,27 @@ def game_status(game_id):
             "error":   ps["error"],
         } if ps else None,
     })
+
+
+@app.route("/games/<game_id>/sync", methods=["POST"])
+def sync_game(game_id):
+    if game_id not in GAMES:
+        return jsonify({"error": "Unknown game"}), 404
+    g = GAMES[game_id]
+    remote = f"games/{game_id}"
+    results = {}
+    for key, fname in (
+        ("index_path",   "index.faiss"),
+        ("chunks_path",  "chunks.json"),
+        ("threads_path", "threads.json"),
+        ("pdf_path",     "rules.pdf"),
+    ):
+        local = g.get(key, "")
+        if local:
+            ok = fb.download_file(f"{remote}/{fname}", local)
+            results[fname] = "downloaded" if ok else "not found"
+    _game_cache.pop(game_id, None)
+    return jsonify({"game_id": game_id, "files": results})
 
 
 @app.route("/pipeline/run/<game_id>", methods=["POST"])

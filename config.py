@@ -15,6 +15,8 @@ CHUNK_OVERLAP = 50
 BGG_PAGES = 3
 TOP_K = 5
 MIN_SCORE = 0.3
+VISUAL_DESCRIPTIONS = True
+VISUAL_CACHE_PATH = str(CATAN_DIR / "visual_cache.json")
 
 INDEX_PATH = str(CATAN_DIR / "index.faiss")
 CHUNKS_PATH = str(CATAN_DIR / "chunks.json")

@@ -50,14 +50,15 @@ def _save_registry(reg):
 def _make_game_entry(game_id, name, bgg_id):
     d = ROOT / "games" / game_id
     return {
-        "name":             name,
-        "bgg_id":           int(bgg_id),
-        "pdf_path":         str(d / "rules.pdf"),
-        "index_path":       str(d / "index.faiss"),
-        "chunks_path":      str(d / "chunks.json"),
-        "threads_path":     str(d / "threads.json"),
-        "pages_cache_path": str(d / "pages_cache.json"),
-        "text_path":        str(d / "output.txt"),
+        "name":              name,
+        "bgg_id":            int(bgg_id),
+        "pdf_path":          str(d / "rules.pdf"),
+        "index_path":        str(d / "index.faiss"),
+        "chunks_path":       str(d / "chunks.json"),
+        "threads_path":      str(d / "threads.json"),
+        "pages_cache_path":  str(d / "pages_cache.json"),
+        "text_path":         str(d / "output.txt"),
+        "visual_cache_path": str(d / "visual_cache.json"),
     }
 
 for _gid, _gdata in _load_registry().items():
@@ -101,6 +102,8 @@ def _source_label(chunk):
     src = chunk.get("source", "")
     if src == "pdf":
         return f"[Rulebook p.{chunk.get('page', '?')}]"
+    if src == "pdf_visual":
+        return f"[Rulebook p.{chunk.get('page', '?')} (visual)]"
     if src == "bgg":
         return f"[BGG: {(chunk.get('subject') or 'thread')[:60]}]"
     return "[Source]"
@@ -132,6 +135,8 @@ def _run_pipeline_thread(game_id):
             chunks_path=g["chunks_path"],
             pages_cache_path=g["pages_cache_path"],
             text_path=g["text_path"],
+            visual_cache_path=g["visual_cache_path"],
+            gemini_client=_client,
             log=log,
         )
         _game_cache.pop(game_id, None)  # bust cached index
@@ -139,9 +144,10 @@ def _run_pipeline_thread(game_id):
         log("Uploading to Firebase Storage...")
         remote = f"games/{game_id}"
         for key, fname in (
-            ("index_path",   "index.faiss"),
-            ("chunks_path",  "chunks.json"),
-            ("threads_path", "threads.json"),
+            ("index_path",        "index.faiss"),
+            ("chunks_path",       "chunks.json"),
+            ("threads_path",      "threads.json"),
+            ("visual_cache_path", "visual_cache.json"),
         ):
             local = g.get(key, "")
             if local and Path(local).exists():
@@ -228,10 +234,11 @@ def sync_game(game_id):
     remote = f"games/{game_id}"
     results = {}
     for key, fname in (
-        ("index_path",   "index.faiss"),
-        ("chunks_path",  "chunks.json"),
-        ("threads_path", "threads.json"),
-        ("pdf_path",     "rules.pdf"),
+        ("index_path",        "index.faiss"),
+        ("chunks_path",       "chunks.json"),
+        ("threads_path",      "threads.json"),
+        ("visual_cache_path", "visual_cache.json"),
+        ("pdf_path",          "rules.pdf"),
     ):
         local = g.get(key, "")
         if local:

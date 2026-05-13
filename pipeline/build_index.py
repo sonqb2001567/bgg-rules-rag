@@ -16,9 +16,18 @@ from dotenv import load_dotenv
 from config import (
     PDF_PATH, EMBED_MODEL, CHUNK_SIZE, CHUNK_OVERLAP,
     INDEX_PATH, CHUNKS_PATH, THREADS_PATH, PAGES_CACHE_PATH, TEXT_PATH,
+    VISUAL_DESCRIPTIONS,
 )
 
 load_dotenv()
+
+VISUAL_PROMPT = (
+    "This is a page from a board game rulebook. "
+    "Describe ALL visual elements: icons, symbols, diagrams, tables, illustrations, "
+    "color coding, and any text inside images or callout boxes. "
+    "For each symbol or icon, state what it represents if the page shows this. "
+    "Be thorough — players will search these descriptions to understand game mechanics."
+)
 
 
 # ─── Text utils ───────────────────────────────────────────────────────────────
@@ -46,6 +55,25 @@ def ocr_block(page, rect):
     img = Image.open(io.BytesIO(pix.tobytes("png")))
     config = r'--psm 6 --oem 3 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?():-=%*&'
     return pytesseract.image_to_string(img, config=config)
+
+
+def describe_page_visually(client, page, page_num, log=print):
+    """Render page as PNG and ask Gemini Vision to describe all visual content."""
+    try:
+        from google.genai import types
+        pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))
+        png_bytes = pix.tobytes("png")
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=[
+                types.Part.from_bytes(data=png_bytes, mime_type="image/png"),
+                VISUAL_PROMPT,
+            ],
+        )
+        return response.text.strip()
+    except Exception as e:
+        log(f"  Visual description failed for page {page_num}: {e}")
+        return ""
 
 
 def read_pdf(pdf_path):
@@ -173,7 +201,8 @@ def build_index(force=False):
 
 
 def build_index_for_game(pdf_path, threads_path, index_path, chunks_path,
-                         pages_cache_path, text_path, force=False, log=print):
+                         pages_cache_path, text_path, force=False, log=print,
+                         visual_cache_path=None, gemini_client=None):
     """Build index for any game with explicit paths and a progress log callback."""
     if not force and os.path.exists(index_path) and os.path.exists(chunks_path):
         log("Index already exists.")
@@ -199,6 +228,49 @@ def build_index_for_game(pdf_path, threads_path, index_path, chunks_path,
         if text.strip():
             all_chunks.extend(make_chunks(text, {"source": "pdf", "page": page_num}))
     log(f"PDF chunks: {len(all_chunks)}")
+
+    # Visual descriptions via Gemini Vision
+    if VISUAL_DESCRIPTIONS and visual_cache_path:
+        visual_cache = {}
+        if os.path.exists(visual_cache_path) and not force:
+            log("Loading cached visual descriptions...")
+            with open(visual_cache_path, "r", encoding="utf-8") as f:
+                visual_cache = json.load(f)
+        else:
+            log("Generating visual descriptions with Gemini Vision...")
+
+        client = gemini_client
+        if client is None:
+            from google import genai
+            api_key = os.getenv("GEMINI_API_KEY")
+            if api_key:
+                client = genai.Client(api_key=api_key)
+
+        if client:
+            doc = fitz.open(pdf_path)
+            new_pages = 0
+            for page_num, _ in pages:
+                key = str(page_num)
+                if key not in visual_cache:
+                    page = doc[page_num - 1]
+                    desc = describe_page_visually(client, page, page_num, log)
+                    visual_cache[key] = desc
+                    new_pages += 1
+                    with open(visual_cache_path, "w", encoding="utf-8") as f:
+                        json.dump(visual_cache, f, ensure_ascii=False, indent=2)
+            doc.close()
+            if new_pages:
+                log(f"Visual descriptions generated for {new_pages} page(s).")
+
+            visual_before = len(all_chunks)
+            for key, desc in visual_cache.items():
+                if desc.strip():
+                    all_chunks.extend(
+                        make_chunks(desc, {"source": "pdf_visual", "page": int(key)})
+                    )
+            log(f"Visual chunks: {len(all_chunks) - visual_before}")
+        else:
+            log("Skipping visual descriptions — GEMINI_API_KEY not set.")
 
     if os.path.exists(threads_path):
         with open(threads_path, "r", encoding="utf-8") as f:

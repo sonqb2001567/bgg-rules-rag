@@ -10,8 +10,13 @@ from flask import Flask, jsonify, render_template, request
 from sentence_transformers import SentenceTransformer
 from google import genai
 from dotenv import load_dotenv
-from config import EMBED_MODEL, LLM_MODEL, TOP_K, MIN_SCORE
+from config import (
+    EMBED_MODEL, LLM_MODEL, TOP_K, MIN_SCORE,
+    BGG_RUNTIME_ENABLED, BGG_RUNTIME_PAGES, BGG_RUNTIME_MAX_THREADS,
+    BGG_RUNTIME_CATALOG_TTL, BGG_RUNTIME_MIN_SCORE,
+)
 import firebase_storage as fb
+import bgg_runtime
 
 load_dotenv()
 
@@ -95,6 +100,21 @@ def _embed(text):
     vec = _embed_model.encode([text]).astype("float32")
     norm = np.linalg.norm(vec, axis=1, keepdims=True)
     return vec / np.maximum(norm, 1e-10)
+
+def _embed_batch(texts):
+    vecs = _embed_model.encode(texts).astype("float32")
+    norms = np.linalg.norm(vecs, axis=1, keepdims=True)
+    return vecs / np.maximum(norms, 1e-10)
+
+def _merge(results, k):
+    seen, out = set(), []
+    for r in sorted(results, key=lambda x: x["score"], reverse=True):
+        chunk = r["chunk"]
+        fp = chunk["text"][:80] if isinstance(chunk, dict) else chunk[:80]
+        if fp not in seen:
+            seen.add(fp)
+            out.append(r)
+    return out[:k]
 
 def _source_label(chunk):
     if isinstance(chunk, str):
@@ -275,14 +295,34 @@ def ask():
         return jsonify({"error": "Index not built yet — run the pipeline first"}), 409
 
     game_name = GAMES[game_id]["name"]
+    bgg_id = GAMES[game_id]["bgg_id"]
     idx, chunks = _load_game(game_id)
-    scores, indices = idx.search(_embed(question), TOP_K)
+
+    q_vec = _embed(question)
+    scores, indices = idx.search(q_vec, TOP_K)
+
+    results = [
+        {"chunk": chunks[i], "score": float(score)}
+        for score, i in zip(scores[0], indices[0])
+        if i >= 0 and score >= MIN_SCORE
+    ]
+
+    if BGG_RUNTIME_ENABLED:
+        runtime = bgg_runtime.runtime_bgg_search(
+            bgg_id=bgg_id,
+            query=question,
+            query_vec=q_vec[0],
+            embed_fn=_embed_batch,
+            pages=BGG_RUNTIME_PAGES,
+            max_threads=BGG_RUNTIME_MAX_THREADS,
+            ttl_seconds=BGG_RUNTIME_CATALOG_TTL,
+            min_score=BGG_RUNTIME_MIN_SCORE,
+        )
+        results = _merge(results + runtime, TOP_K)
 
     context_parts, seen_sources = [], []
-    for score, i in zip(scores[0], indices[0]):
-        if i < 0 or score < MIN_SCORE:
-            continue
-        chunk  = chunks[i]
+    for r in results:
+        chunk  = r["chunk"]
         label  = _source_label(chunk)
         text   = chunk["text"] if isinstance(chunk, dict) else chunk
         context_parts.append(f"{label}\n{text}")

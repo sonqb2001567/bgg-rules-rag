@@ -18,6 +18,13 @@ MIN_SCORE = 0.3
 VISUAL_DESCRIPTIONS = True
 VISUAL_CACHE_PATH = str(CATAN_DIR / "visual_cache.json")
 
+# Runtime BGG retrieval (no pre-fetch pipeline step required)
+BGG_RUNTIME_ENABLED     = True   # set False to disable entirely
+BGG_RUNTIME_PAGES       = 2      # forum pages to scan for subject catalog
+BGG_RUNTIME_MAX_THREADS = 5      # max thread bodies to fetch per query
+BGG_RUNTIME_CATALOG_TTL = 3600   # seconds before re-fetching the subject catalog
+BGG_RUNTIME_MIN_SCORE   = 0.35   # min cosine score for runtime chunks
+
 INDEX_PATH = str(CATAN_DIR / "index.faiss")
 CHUNKS_PATH = str(CATAN_DIR / "chunks.json")
 THREADS_PATH = str(CATAN_DIR / "threads.json")

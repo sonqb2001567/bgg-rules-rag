@@ -64,6 +64,27 @@ def get_thread_ids(forum_id, pages=BGG_PAGES):
     return ids
 
 
+def get_thread_subjects(forum_id, pages=BGG_PAGES):
+    """Return (thread_id, subject) pairs from the forum listing without fetching bodies."""
+    results = []
+    for page in range(1, pages + 1):
+        url = f"https://boardgamegeek.com/xmlapi2/forum?id={forum_id}&page={page}"
+        root = ET.fromstring(_get(url).content)
+        threads_el = root.find("threads")
+        if threads_el is None:
+            break
+        page_pairs = [
+            (t.attrib["id"], t.attrib.get("subject", ""))
+            for t in threads_el.findall("thread")
+            if "id" in t.attrib
+        ]
+        if not page_pairs:
+            break
+        results.extend(page_pairs)
+        time.sleep(0.5)
+    return results
+
+
 def get_thread_articles(thread_id):
     url = f"https://boardgamegeek.com/xmlapi2/thread?id={thread_id}"
     root = ET.fromstring(_get(url).content)

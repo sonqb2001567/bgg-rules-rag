@@ -5,7 +5,13 @@ from sentence_transformers import SentenceTransformer
 from google import genai
 from dotenv import load_dotenv
 import os
-from config import EMBED_MODEL, LLM_MODEL, INDEX_PATH, CHUNKS_PATH, GAME_NAME
+import logging
+import bgg_runtime
+from config import (
+    EMBED_MODEL, LLM_MODEL, INDEX_PATH, CHUNKS_PATH, GAME_NAME, GAME_ID,
+    BGG_RUNTIME_ENABLED, BGG_RUNTIME_PAGES, BGG_RUNTIME_MAX_THREADS,
+    BGG_RUNTIME_CATALOG_TTL, BGG_RUNTIME_MIN_SCORE,
+)
 
 load_dotenv()
 
@@ -27,13 +33,43 @@ def _embed_query(text):
     return vec / np.maximum(norm, 1e-10)
 
 
+def _embed_batch(texts):
+    vecs = _embed_model.encode(texts).astype("float32")
+    norms = np.linalg.norm(vecs, axis=1, keepdims=True)
+    return vecs / np.maximum(norms, 1e-10)
+
+
+def _merge(results, k):
+    seen, out = set(), []
+    for r in sorted(results, key=lambda x: x["score"], reverse=True):
+        chunk = r["chunk"]
+        fp = chunk["text"][:80] if isinstance(chunk, dict) else chunk[:80]
+        if fp not in seen:
+            seen.add(fp)
+            out.append(r)
+    return out[:k]
+
+
 def search(query, k=8):
-    scores, indices = index.search(_embed_query(query), k)
-    results = []
-    for score, idx in zip(scores[0], indices[0]):
-        if idx < 0:
-            continue
-        results.append({"chunk": chunks[idx], "score": float(score)})
+    q_vec = _embed_query(query)
+    scores, indices = index.search(q_vec, k)
+    results = [
+        {"chunk": chunks[idx], "score": float(score)}
+        for score, idx in zip(scores[0], indices[0])
+        if idx >= 0
+    ]
+    if BGG_RUNTIME_ENABLED:
+        runtime = bgg_runtime.runtime_bgg_search(
+            bgg_id=GAME_ID,
+            query=query,
+            query_vec=q_vec[0],
+            embed_fn=_embed_batch,
+            pages=BGG_RUNTIME_PAGES,
+            max_threads=BGG_RUNTIME_MAX_THREADS,
+            ttl_seconds=BGG_RUNTIME_CATALOG_TTL,
+            min_score=BGG_RUNTIME_MIN_SCORE,
+        )
+        results = _merge(results + runtime, k)
     return results
 
 

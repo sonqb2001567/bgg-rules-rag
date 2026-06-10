@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem -Path \"D:\\\\Rag\\\\games\\\\catan\" -File | ForEach-Object { \"$\\($_.Name\\): $\\([math]::Round\\($_.Length / 1MB, 2\\)\\) MB\" })",
+      "PowerShell(Get-ChildItem -Path \"D:\\\\Rag\\\\games\\\\seti_search_for_extraterrestrial_intelligence\" -File -ErrorAction SilentlyContinue | ForEach-Object { \"$\\($_.Name\\): $\\([math]::Round\\($_.Length / 1MB, 2\\)\\) MB\" })"
+    ]
+  }
+}

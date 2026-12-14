@@ -40,3 +40,7 @@ output_thread*.txt
 
 # Project documentation (local working copies, .docx not diffable in git)
 Document/
+
+# Project instructions for AI coding agents (local only)
+CLAUDE.md
+AGENTS.md

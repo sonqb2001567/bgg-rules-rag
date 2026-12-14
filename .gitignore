@@ -23,3 +23,6 @@ threads.json
 # Human-readable debug output
 output.txt
 output_thread*.txt
+
+# Word lock files
+~$*

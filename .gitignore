@@ -1,6 +1,11 @@
 # Environment & secrets
 .env
+.env.*
+!.env.example
+*.env
 *firebase-adminsdk*.json
+*serviceAccount*.json
+secrets/
 
 # Python
 .venv/
@@ -26,3 +31,12 @@ output_thread*.txt
 
 # Word lock files
 ~$*
+
+# Claude Code / AI tooling (local settings, caches, session state)
+.claude/
+.claude-code/
+.aider*
+.cursor/
+
+# Project documentation (local working copies, .docx not diffable in git)
+Document/

@@ -79,6 +79,8 @@ def _source_label(chunk):
     src = chunk.get("source", "")
     if src == "pdf":
         return f"[Rulebook p.{chunk.get('page', '?')}]"
+    if src == "pdf_visual":
+        return f"[Rulebook p.{chunk.get('page', '?')} (visual)]"
     if src == "bgg":
         subj = (chunk.get("subject") or "thread")[:60]
         return f"[BGG: {subj}]"

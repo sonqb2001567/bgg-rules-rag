@@ -1,9 +1,15 @@
 Setup
-  1. Add GEMINI_API_KEY to .env
-  2. Set GAME_ID, GAME_NAME, PDF_PATH in config.py
+  1. Add GEMINI_API_KEY to .env (BGG_TOKEN and FIREBASE_* are optional)
+  2. Set GAME_ID, GAME_NAME, PDF_PATH in config.py — CLI path only;
+     the web UI reads games from games/registry.json instead
 
-Run
-  read_xml.py   — fetch BGG Rules forum threads → threads.json
-  main.py       — build FAISS index from PDF + threads → index.faiss + chunks.json
-  main.py --rebuild   — force-rebuild even if index exists
-  ma.py         — interactive rules Q&A loop
+Run — web UI
+  app.py        — Flask server on :5000; add games, build indexes, ask questions
+
+Run — CLI
+  pipeline/fetch_threads.py   — fetch BGG Rules forum threads → threads.json
+  pipeline/build_index.py     — build FAISS index from PDF + threads
+                                → index.faiss + chunks.json
+  pipeline/build_index.py --rebuild
+                              — force-rebuild even if index exists
+  ma.py                       — interactive rules Q&A loop
